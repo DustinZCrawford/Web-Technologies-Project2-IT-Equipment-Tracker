@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Devices - IT Equipment Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+    }
+
+    section {
+      background-color: white;
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    #message {
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+    }
+
+    #message:empty {
+      display: none;
+    }
+
+    .error {
+      background-color: #f8d7da;
+      color: #8a1f1f;
+    }
+
+    button {
+      padding: 6px 12px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #e9e9e9;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h1>IT Equipment Tracker</h1>
+    <p id="welcomeText">Loading...</p>
+    <button type="button" id="logoutBtn">Log Out</button>
+
+    <br><br>
+
+    <div id="message"></div>
+
+    <section>
+      <h2>My Assigned Devices</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Asset Tag</th>
+            <th>Type</th>
+            <th>Brand / Model</th>
+            <th>Serial Number</th>
+            <th>Status</th>
+            <th>Condition</th>
+            <th>Warranty Expires</th>
+          </tr>
+        </thead>
+        <tbody id="deviceList">
+
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+  <script>
+    // Firebase config (copied from the Firebase console)
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-cm0NxfDkZ2MPvsV0ctq1qQy4t3F1izA",
+      authDomain: "it-equipment-tracker-1e416.firebaseapp.com",
+      projectId: "it-equipment-tracker-1e416",
+      storageBucket: "it-equipment-tracker-1e416.firebasestorage.app",
+      messagingSenderId: "988490570620",
+      appId: "1:988490570620:web:423ea6847770413e9f22f9",
+      measurementId: "G-C7PNYMXT70"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    // Connect to the database and the login system
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // Grab everything from the page
+    const welcomeText = document.getElementById('welcomeText');
+    const deviceList = document.getElementById('deviceList');
+    const message = document.getElementById('message');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    // Firestore saves dates as Timestamps, so this turns them into normal dates
+    function formatDate(value) {
+      if (!value) {
+        return '';
+      }
+      if (value.toDate) {
+        return value.toDate().toLocaleDateString();
+      }
+      return value;
+    }
+
+    // Makes one table cell and add it to the row
+    function addCell(row, text) {
+      const cell = document.createElement('td');
+      cell.textContent = text || '';
+      row.appendChild(cell);
+    }
+
+    // Runs when the page loads and checks who's logged in to prevent bypassing the login page
+    auth.onAuthStateChanged(async function(user) {
+      // Nobody's logged in so it sends them to the login page
+      if (user === null) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      try {
+        // Get this person's name from the "users" collection
+        const userDoc = await db.collection('users').doc(user.uid).get();
+        const name = userDoc.data().name;
+
+        welcomeText.textContent = 'Welcome, ' + name;
+
+        // Find every device that's assigned to them (the name has to match exactly)
+        const snapshot = await db.collection('devices')
+          .where('assignedTo', '==', name).get();
+
+        // Empty the table first
+        deviceList.textContent = '';
+
+        // If they don't have anything, just put a message in the table
+        if (snapshot.empty) {
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = 7;
+          cell.textContent = 'You do not have any devices assigned to you.';
+          row.appendChild(cell);
+          deviceList.appendChild(row);
+          return;
+        }
+
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          const row = document.createElement('tr');
+
+          addCell(row, data.assetTag);
+          addCell(row, data.deviceType);
+          addCell(row, `${data.brand || ''} ${data.model || ''}`);
+          addCell(row, data.serialNumber);
+          addCell(row, data.status);
+          addCell(row, data.condition);
+          addCell(row, formatDate(data.warrantyExpires));
+
+          deviceList.appendChild(row);
+        });
+
+      } catch (error) {
+        console.error("Firebase error:", error);
+        message.className = 'error';
+        message.textContent = 'Could not load your devices.';
+      }
+    });
+
+    // Log out and go back to the login page
+    logoutBtn.addEventListener('click', async function() {
+      await auth.signOut();
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In - IT Equipment Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+    }
+
+    section {
+      background-color: white;
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    #message {
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+    }
+
+    #message:empty {
+      display: none;
+    }
+
+    .error {
+      background-color: #f8d7da;
+      color: #8a1f1f;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 3px;
+      margin-top: 10px;
+    }
+
+    input {
+      width: 100%;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 6px 12px;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h1>IT Equipment Tracker</h1>
+
+    <div id="message"></div>
+
+    <section>
+      <h2>Log In</h2>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input type="email" id="email">
+
+        <label for="password">Password</label>
+        <input type="password" id="password">
+
+        <button type="submit" id="loginBtn">Log In</button>
+      </form>
+    </section>
+
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+  <script>
+    // Firebase config (copied from the Firebase console)
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-cm0NxfDkZ2MPvsV0ctq1qQy4t3F1izA",
+      authDomain: "it-equipment-tracker-1e416.firebaseapp.com",
+      projectId: "it-equipment-tracker-1e416",
+      storageBucket: "it-equipment-tracker-1e416.firebasestorage.app",
+      messagingSenderId: "988490570620",
+      appId: "1:988490570620:web:423ea6847770413e9f22f9",
+      measurementId: "G-C7PNYMXT70"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    // Connect to the database and the login system
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // Grab everything from the page
+    const loginForm = document.getElementById('loginForm');
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const message = document.getElementById('message');
+
+    // Shows a red error message at the top
+    function showError(text) {
+      message.className = 'error';
+      message.textContent = text;
+    }
+
+    loginForm.addEventListener('submit', async function(event) {
+      // Stops the page from refreshing when the form is submitted
+      event.preventDefault();
+
+      // Make sure both boxes are filled
+      if (email.value.trim() === '' || password.value === '') {
+        showError('Please enter your email and password.');
+        return;
+      }
+
+      try {
+        // Try to log in with the email and password
+        const cred = await auth.signInWithEmailAndPassword(email.value.trim(), password.value);
+
+        // Look up this person in the "users" collection to see if they're an admin
+        const userDoc = await db.collection('users').doc(cred.user.uid).get();
+
+        // They can log in but nobody set up their user document yet
+        if (!userDoc.exists) {
+          showError('This account has no role set up. Contact the IT department.');
+          await auth.signOut();
+          return;
+        }
+
+        // Admins go to the tracker, everyone else goes to their status page
+        if (userDoc.data().role === 'admin') {
+          window.location.href = 'equipment-tracker.html';
+        } else {
+          window.location.href = 'status.html';
+        }
+
+      } catch (error) {
+        console.error("Firebase error:", error);
+        showError('Login failed. Check your email and password.');
+      }
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT Equipment Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+    }
+
+    section {
+      background-color: white;
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    #message {
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+    }
+
+    #message:empty {
+      display: none;
+    }
+
+    .success {
+      background-color: #dff0d8;
+      color: #2d6a2d;
+    }
+
+    .error {
+      background-color: #f8d7da;
+      color: #8a1f1f;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+
+    .full-width {
+      grid-column: span 2;
+    }
+
+    button {
+      padding: 6px 12px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .delete-btn {
+      background-color: #c0392b;
+      color: white;
+      border: none;
+    }
+
+    td button {
+      margin-top: 0;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .summary-box {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .search-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #e9e9e9;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h1>IT Equipment Tracker</h1>
+    <button type="button" id="logoutBtn">Log Out</button>
+
+    <br><br>
+
+    <div id="message"></div>
+
+    <section>
+      <h2>Add or Edit Equipment</h2>
+      <form id="equipmentForm">
+        <input type="hidden" id="editId">
+
+        <div class="form-grid">
+          <div>
+            <label for="assetTag">Asset Tag *</label>
+            <input type="text" id="assetTag" placeholder="IT-1042">
+          </div>
+
+          <div>
+            <label for="deviceType">Device Type *</label>
+            <select id="deviceType">
+              <option value="">-- Select type --</option>
+              <option value="Phone">Phone</option>
+              <option value="Laptop">Laptop</option>
+              <option value="iPad">iPad</option>
+              <option value="Storage Device">Storage Device</option>
+              <option value="Printer">Printer</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="brand">Brand</label>
+            <input type="text" id="brand" placeholder="Dell">
+          </div>
+
+          <div>
+            <label for="model">Model</label>
+            <input type="text" id="model" placeholder="Latitude 5440">
+          </div>
+
+          <div>
+            <label for="serialNumber">Serial Number</label>
+            <input type="text" id="serialNumber">
+          </div>
+
+          <div>
+            <label for="assignedTo">Assigned To</label>
+            <input type="text" id="assignedTo" placeholder="Jordan Smith">
+          </div>
+
+          <div>
+            <label for="status">Status *</label>
+            <select id="status">
+              <option value="">-- Select status --</option>
+              <option value="Available">Available</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Repair">In Repair</option>
+              <option value="Retired">Retired</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="condition">Condition</label>
+            <input type="text" id="condition" placeholder="Good">
+          </div>
+
+          <div>
+            <label for="purchaseDate">Purchase Date</label>
+            <input type="text" id="purchaseDate" placeholder="12/25/2026">
+          </div>
+
+          <div>
+            <label for="purchaseCost">Purchase Cost ($)</label>
+            <input type="number" id="purchaseCost" step="0.01" placeholder="899.99">
+          </div>
+
+          <div>
+            <label for="warrantyExpires">Warranty Expires</label>
+            <input type="text" id="warrantyExpires" placeholder="12/25/2027">
+          </div>
+
+          <div class="full-width">
+            <label for="notes">Notes</label>
+            <textarea id="notes" rows="3"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" id="saveBtn">Save Equipment</button>
+        <button type="button" id="clearBtn">Clear Form</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Summary</h2>
+      <div class="summary">
+        <div class="summary-box">Available <span id="availableCount">0</span></div>
+        <div class="summary-box">Assigned <span id="assignedCount">0</span></div>
+        <div class="summary-box">In Repair <span id="repairCount">0</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Equipment List</h2>
+
+      <div class="search-bar">
+        <div>
+          <label for="searchInput">Search</label>
+          <input type="text" id="searchInput" placeholder="Search by tag, model, or person">
+        </div>
+        <div>
+          <label for="typeFilter">Device Type</label>
+          <select id="typeFilter">
+            <option value="">All Types</option>
+            <option value="Phone">Phone</option>
+            <option value="Laptop">Laptop</option>
+            <option value="iPad">iPad</option>
+            <option value="Storage Device">Storage Device</option>
+            <option value="Printer">Printer</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="Available">Available</option>
+            <option value="Assigned">Assigned</option>
+            <option value="In Repair">In Repair</option>
+            <option value="Retired">Retired</option>
+          </select>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Asset Tag</th>
+            <th>Type</th>
+            <th>Brand / Model</th>
+            <th>Serial Number</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+            <th>Condition</th>
+            <th>Purchase Date</th>
+            <th>Purchase Cost</th>
+            <th>Warranty Expires</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="equipmentList">
+
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+  <script>
+    // Firebase config (copied from the Firebase console)
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-cm0NxfDkZ2MPvsV0ctq1qQy4t3F1izA",
+      authDomain: "it-equipment-tracker-1e416.firebaseapp.com",
+      projectId: "it-equipment-tracker-1e416",
+      storageBucket: "it-equipment-tracker-1e416.firebasestorage.app",
+      messagingSenderId: "988490570620",
+      appId: "1:988490570620:web:423ea6847770413e9f22f9",
+      measurementId: "G-C7PNYMXT70"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    // Connect to the database and the login system
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // Grab everything from the page
+    const equipmentList = document.getElementById('equipmentList');
+    const message = document.getElementById('message');
+    const availableCount = document.getElementById('availableCount');
+    const assignedCount = document.getElementById('assignedCount');
+    const repairCount = document.getElementById('repairCount');
+    const searchInput = document.getElementById('searchInput');
+    const typeFilter = document.getElementById('typeFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const equipmentForm = document.getElementById('equipmentForm');
+    const clearBtn = document.getElementById('clearBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    // This holds every device from the database
+    let allDevices = [];
+
+    // Shows a green (success) or red (error) message
+    function showMessage(text, type) {
+      message.className = type;
+      message.textContent = text;
+    }
+
+    // Gets the text out of a form field and cuts off extra spaces
+    function getValue(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    // Firestore saves dates as Timestamps, so this turns them into normal dates like 12/25/2026
+    function formatDate(value) {
+      if (!value) {
+        return '';
+      }
+      if (value.toDate) {
+        return value.toDate().toLocaleDateString();
+      }
+      return value;
+    }
+
+    // Turns text like "12/25/2026" into a Timestamp for Firestore (null if it's not a real date)
+    function toTimestamp(text) {
+      const date = new Date(text);
+      if (isNaN(date)) {
+        return null;
+      }
+      return firebase.firestore.Timestamp.fromDate(date);
+    }
+
+    // Makes one table cell and adds it to the row
+    function addCell(row, text) {
+      const cell = document.createElement('td');
+      cell.textContent = text || '';
+      row.appendChild(cell);
+    }
+
+    // Puts a list of devices into the table
+    function showDevices(devices) {
+      // Empty the table first so we don't get duplicates
+      equipmentList.textContent = '';
+
+      for (const data of devices) {
+        const row = document.createElement('tr');
+
+        addCell(row, data.assetTag);
+        addCell(row, data.deviceType);
+        addCell(row, `${data.brand || ''} ${data.model || ''}`);
+        addCell(row, data.serialNumber);
+        addCell(row, data.assignedTo);
+        addCell(row, data.status);
+        addCell(row, data.condition);
+        addCell(row, formatDate(data.purchaseDate));
+        addCell(row, data.purchaseCost);
+        addCell(row, formatDate(data.warrantyExpires));
+        addCell(row, data.notes);
+
+        // Every row gets a delete button
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', function() {
+          deleteDevice(data);
+        });
+
+        const actionCell = document.createElement('td');
+        actionCell.appendChild(deleteBtn);
+        row.appendChild(actionCell);
+
+        equipmentList.appendChild(row);
+      }
+    }
+
+    // Counts how many devices are available, assigned, and in repair
+    function updateSummary() {
+      let available = 0;
+      let assigned = 0;
+      let inRepair = 0;
+
+      for (const data of allDevices) {
+        if (data.status === 'Available') {
+          available++;
+        } else if (data.status === 'Assigned') {
+          assigned++;
+        } else if (data.status === 'In Repair') {
+          inRepair++;
+        }
+      }
+
+      availableCount.textContent = available;
+      assignedCount.textContent = assigned;
+      repairCount.textContent = inRepair;
+    }
+
+    // Only shows the devices that match the search box and both dropdowns
+    function applyFilters() {
+      const searchText = searchInput.value.toLowerCase().trim();
+      const type = typeFilter.value;
+      const status = statusFilter.value;
+
+      const filtered = allDevices.filter(data => {
+        // The search box looks at the asset tag, brand, model, and who it's assigned to
+        const searchable = `${data.assetTag || ''} ${data.brand || ''} ${data.model || ''} ${data.assignedTo || ''}`.toLowerCase();
+        if (searchText !== '' && !searchable.includes(searchText)) {
+          return false;
+        }
+
+        // If a dropdown is blank it means "All", so we skip that check
+        if (type !== '' && data.deviceType !== type) {
+          return false;
+        }
+        if (status !== '' && data.status !== status) {
+          return false;
+        }
+
+        return true;
+      });
+
+      showDevices(filtered);
+    }
+
+    // Gets all the devices from firestore, then updates the summary and the table
+    async function loadEquipment() {
+      try {
+        const snapshot = await db.collection('devices').get();
+
+        allDevices = [];
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          data.id = doc.id;
+          allDevices.push(data);
+        });
+
+        updateSummary();
+        applyFilters();
+      } catch (error) {
+        console.error("Firebase error:", error);
+        showMessage('Could not load equipment.', 'error');
+      }
+    }
+
+    // Filter again every time someone types or picks something new
+    searchInput.addEventListener('input', applyFilters);
+    typeFilter.addEventListener('change', applyFilters);
+    statusFilter.addEventListener('change', applyFilters);
+
+    // If the asset tag already exists it will update that device, if not it adds a new one
+    equipmentForm.addEventListener('submit', async function(event) {
+      // Stops the page from refreshing when the form is submitted
+      event.preventDefault();
+
+      const assetTag = getValue('assetTag');
+      const deviceType = getValue('deviceType');
+      const status = getValue('status');
+      const purchaseCostText = getValue('purchaseCost');
+      const purchaseDateText = getValue('purchaseDate');
+      const warrantyText = getValue('warrantyExpires');
+
+      // These three are required
+      if (assetTag === '' || deviceType === '' || status === '') {
+        showMessage('Please fill in all required fields: Asset Tag, Device Type, and Status.', 'error');
+        return;
+      }
+
+      const device = {
+        assetTag: assetTag,
+        deviceType: deviceType,
+        status: status
+      };
+
+      // Only add the other text fields if they have info in the field
+      for (const field of ['brand', 'model', 'serialNumber', 'assignedTo', 'condition', 'notes']) {
+        const value = getValue(field);
+        if (value !== '') {
+          device[field] = value;
+        }
+      }
+
+      if (purchaseCostText !== '') {
+        device.purchaseCost = parseFloat(purchaseCostText);
+        if (device.purchaseCost < 0) {
+          showMessage('Purchase cost cannot be negative.', 'error');
+          return;
+        }
+      }
+
+      if (purchaseDateText !== '') {
+        device.purchaseDate = toTimestamp(purchaseDateText);
+        if (device.purchaseDate === null) {
+          showMessage('Purchase date is not a valid date. Use a format like 12/25/2026.', 'error');
+          return;
+        }
+      }
+
+      if (warrantyText !== '') {
+        device.warrantyExpires = toTimestamp(warrantyText);
+        if (device.warrantyExpires === null) {
+          showMessage('Warranty date is not a valid date. Use a format like 12/25/2027.', 'error');
+          return;
+        }
+      }
+
+      // The warranty can't run out before the device was even bought
+      if (device.purchaseDate && device.warrantyExpires &&
+          device.warrantyExpires.toMillis() < device.purchaseDate.toMillis()) {
+        showMessage('Warranty date cannot be before the purchase date.', 'error');
+        return;
+      }
+
+      // Check if a device with this asset tag is already in the database
+      const existing = allDevices.find(data =>
+        (data.assetTag || '').toLowerCase() === assetTag.toLowerCase());
+
+      try {
+        if (existing) {
+          await db.collection('devices').doc(existing.id).update(device);
+          showMessage(`Device ${assetTag} was updated.`, 'success');
+        } else {
+          // New devices that aren't assigned to anyone get "None"
+          if (!device.assignedTo) {
+            device.assignedTo = 'None';
+          }
+          await db.collection('devices').add(device);
+          showMessage(`Device ${assetTag} was added.`, 'success');
+        }
+
+        equipmentForm.reset();
+        loadEquipment();
+      } catch (error) {
+        console.error("Firebase error:", error);
+        showMessage('Could not save the device.', 'error');
+      }
+    });
+
+    // Deletes a device check
+    async function deleteDevice(data) {
+      if (!confirm(`Are you sure you want to delete device ${data.assetTag}?`)) {
+        return;
+      }
+
+      try {
+        await db.collection('devices').doc(data.id).delete();
+        showMessage(`Device ${data.assetTag} was deleted.`, 'success');
+        loadEquipment();
+      } catch (error) {
+        console.error("Firebase error:", error);
+        showMessage('Could not delete the device.', 'error');
+      }
+    }
+
+    // Clear button empties the form and hides the message
+    clearBtn.addEventListener('click', function() {
+      equipmentForm.reset();
+      message.textContent = '';
+    });
+
+    // Log out and go back to the login page
+    logoutBtn.addEventListener('click', async function() {
+      await auth.signOut();
+      window.location.href = 'index.html';
+    });
+
+    // This page is only for admins, so check to make sure someone didn't try to bypass by loading the tracker direclty
+    auth.onAuthStateChanged(async function(user) {
+      // If no one is logged in it sends them to the login page
+      if (user === null) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // Logged in but not an admin sends them to their own status page
+      const userDoc = await db.collection('users').doc(user.uid).get();
+      if (!userDoc.exists || userDoc.data().role !== 'admin') {
+        window.location.href = 'status.html';
+        return;
+      }
+
+      loadEquipment();
+    });
+  </script>
+</body>
+
+</html>
