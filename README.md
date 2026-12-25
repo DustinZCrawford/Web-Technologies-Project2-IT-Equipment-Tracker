@@ -22,6 +22,15 @@ A web app for tracking an organization's IT equipment. Admins manage the full in
 2. The app looks up your role and opens the right page. Admins go to the equipment tracker, and everyone else goes to a list of their own devices.
 3. Click **Log Out** at the top of the page when you are done.
 
+### Demo accounts
+
+| Role | Email | Password | What you see |
+| --- | --- | --- | --- |
+| Admin | `admin@webtech.com` | `Admin123` | The full equipment tracker |
+| User | `user@webtech.com` | `User123` | Only the devices assigned to that user |
+
+These are made-up accounts that only work in this app, not real email addresses. The data is shared by everyone who logs in, so please don't enter real information or delete other people's entries.
+
 If you see "This account has no role set up", the account exists but has no matching document in the `users` collection.
 
 ## Built with
@@ -41,7 +50,7 @@ A device appears on a user's page when its `assignedTo` value exactly matches th
 
 ## Run it
 
-You need an account in the connected Firebase project to log in. To use your own project:
+Download the repository and use a demo account above. To use your own Firebase project instead:
 
 1. Create a Firebase project with Email/Password sign-in and Firestore turned on.
 2. Replace `firebaseConfig` in all three HTML files with your project's config.
