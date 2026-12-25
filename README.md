@@ -16,6 +16,14 @@ A web app for tracking an organization's IT equipment. Admins manage the full in
 **Login** (`index.html`)
 - Email and password sign-in that sends each user to the right page for their role
 
+## How to log in
+
+1. Open `index.html` and enter your email and password. There is no sign-up page, so accounts are created in the Firebase console.
+2. The app looks up your role and opens the right page. Admins go to the equipment tracker, and everyone else goes to a list of their own devices.
+3. Click **Log Out** at the top of the page when you are done.
+
+If you see "This account has no role set up", the account exists but has no matching document in the `users` collection.
+
 ## Built with
 
 - HTML, CSS and JavaScript
