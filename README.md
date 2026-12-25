@@ -29,7 +29,17 @@ A web app for tracking an organization's IT equipment. Admins manage the full in
 | Role | Email | Password | What you see |
 | --- | --- | --- | --- |
 | Admin | `admin@webtech.com` | `Admin123` | The full equipment tracker |
-| User | `user@webtech.com` | `User123` | Only the devices assigned to that user |
+| User (Jordan Smith) | `user@webtech.com` | `User123` | Only the devices assigned to Jordan Smith |
+
+The user account belongs to a made-up employee named Jordan Smith. When you log in as him, you can only see the devices assigned to him, and you cannot change anything.
+
+**Assigning a device to Jordan as an admin:** the **Assigned To** box accepts any name, but a device only shows up on Jordan's page if you type his name exactly like this:
+
+```
+Jordan Smith
+```
+
+Capital letters, spelling and the space all have to match. For example, `jordan smith` or `Jordan S.` will save without an error, but the device will not appear on his page.
 
 **These are not real accounts.** The email addresses and passwords were made up for this demo. They do not belong to a real person or company, and they do not work anywhere except this app. They are shared here on purpose so that anyone can try it.
 
