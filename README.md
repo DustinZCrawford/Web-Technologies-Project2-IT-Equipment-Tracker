@@ -2,6 +2,8 @@
 
 A web app for tracking an organization's IT equipment. Admins manage the full inventory, and other users can log in to see the devices assigned to them.
 
+**Live site:** [dustinzcrawford.github.io/Web-Technologies-Project2-IT-Equipment-Tracker](https://dustinzcrawford.github.io/Web-Technologies-Project2-IT-Equipment-Tracker/)
+
 ## Features
 
 **Admins** (`equipment-tracker.html`)
@@ -18,7 +20,7 @@ A web app for tracking an organization's IT equipment. Admins manage the full in
 
 ## How to log in
 
-1. Open `index.html` and enter your email and password. There is no sign-up page, so accounts are created in the Firebase console.
+1. Open the [live site](https://dustinzcrawford.github.io/Web-Technologies-Project2-IT-Equipment-Tracker/) and enter your email and password. There is no sign-up page, so accounts are created in the Firebase console.
 2. The app looks up your role and opens the right page. Admins go to the equipment tracker, and everyone else goes to a list of their own devices.
 3. Click **Log Out** at the top of the page when you are done.
 
@@ -29,9 +31,26 @@ A web app for tracking an organization's IT equipment. Admins manage the full in
 | Admin | `admin@webtech.com` | `Admin123` | The full equipment tracker |
 | User | `user@webtech.com` | `User123` | Only the devices assigned to that user |
 
-These are made-up accounts that only work in this app, not real email addresses. The data is shared by everyone who logs in, so please don't enter real information or delete other people's entries.
+**These are not real accounts.** The email addresses and passwords were made up for this demo. They do not belong to a real person or company, and they do not work anywhere except this app. They are shared here on purpose so that anyone can try it.
+
+Everyone who logs in shares the same data, so please don't enter real information or delete other people's entries.
 
 If you see "This account has no role set up", the account exists but has no matching document in the `users` collection.
+
+## Authentication and security rules
+
+Firebase Authentication checks the email and password and gives each account a unique user ID. Firestore security rules then decide what that account can read or change. Firebase enforces these rules on its own servers, so skipping the login page or editing the page's code does not get around them.
+
+| Data | Not logged in | User | Admin |
+| --- | --- | --- | --- |
+| `users` | No access | Read their own record | Read all records |
+| `devices` | No access | Read devices assigned to them | Read, add, update and delete |
+
+- **Admins:** an account is an admin only if its document in `users` has the `role` set to `admin`.
+- **Roles are locked:** nobody can change `users` from the app, not even an admin, so users cannot make themselves admins. Roles are set in the Firebase console.
+- **Assigned devices:** a user can read a device only if its `assignedTo` value matches the `name` in their `users` document.
+
+The Firebase API key in the code is not a password. It only tells the app which Firebase project to use, and the rules above are what protect the data.
 
 ## Built with
 
@@ -50,10 +69,10 @@ A device appears on a user's page when its `assignedTo` value exactly matches th
 
 ## Run it
 
-Download the repository and use a demo account above. To use your own Firebase project instead:
+Visit the live site and use a demo account above. To use your own Firebase project instead:
 
 1. Create a Firebase project with Email/Password sign-in and Firestore turned on.
 2. Replace `firebaseConfig` in all three HTML files with your project's config.
 3. Add a user in Firebase Authentication, then add a matching `users` document with a `name` and `role`.
-4. Set Firestore security rules so that only admins can change `devices`. The page redirects alone do not protect the data.
+4. Set Firestore security rules that match the table above. The page redirects alone do not protect the data.
 5. Serve the folder, for example with `python -m http.server`, and open `http://localhost:8000`.
